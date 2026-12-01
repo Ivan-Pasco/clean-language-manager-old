@@ -17,6 +17,9 @@ pub struct Config {
     pub frame_version: Option<String>,
     #[serde(default)]
     pub server_version: Option<String>,
+    /// Clean Runner version recorded by the last install (see core::runner).
+    #[serde(default)]
+    pub runner_version: Option<String>,
     pub cleen_dir: PathBuf,
     pub auto_cleanup: bool,
     pub github_api_token: Option<String>,
@@ -40,6 +43,7 @@ impl Default for Config {
             active_version: None,
             frame_version: None,
             server_version: None,
+            runner_version: None,
             cleen_dir,
             auto_cleanup: false,
             github_api_token: None,
@@ -59,6 +63,7 @@ impl Config {
             active_version: None,
             frame_version: None,
             server_version: None,
+            runner_version: None,
             cleen_dir,
             auto_cleanup: false,
             github_api_token: std::env::var("GITHUB_TOKEN").ok(),

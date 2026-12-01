@@ -150,6 +150,23 @@ pub fn check_environment(check_frame: bool) -> Result<()> {
 
     println!();
 
+    // Check Clean Runner (what `cln run` executes modules with)
+    println!("🏃 Clean Runner:");
+    let runners = crate::core::runner::installed_versions(&config.cleen_dir);
+    match runners.first() {
+        Some(newest) => {
+            let path = crate::core::runner::runner_binary(&config.cleen_dir, newest);
+            println!("  ✅ {newest} installed: {path:?}");
+        }
+        None => {
+            println!("  ❌ No Clean Runner installed - 'cln run' will fail");
+            println!("      Run 'cleen runner install' to fix this");
+            issues_found += 1;
+        }
+    }
+
+    println!();
+
     // Test cln command
     println!("🧪 Command Test:");
     match Command::new("cln").arg("--version").output() {
@@ -338,8 +355,7 @@ pub fn check_environment(check_frame: bool) -> Result<()> {
 
 fn test_runtime_execution() -> Result<()> {
     // Create a simple test program
-    let test_program = r#"start()
-	print("test")"#;
+    let test_program = "start:\n\tprint(\"test\")\n";
 
     // Create temporary files
     let temp_dir = std::env::temp_dir();

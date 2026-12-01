@@ -51,12 +51,13 @@ cleen doctor
 # List available Clean Language versions from GitHub
 cleen available
 
-# Install and use a version
-cleen install 0.1.2
-cleen use 0.1.2
+# Install the latest version. The first install is activated automatically
+# and also installs Clean Runner, the runtime behind `cln run`.
+cleen install latest
 
 # Now `cln` command is available!
 cln --version
+cln run hello.cln
 ```
 
 ## Features
@@ -153,14 +154,25 @@ cleen install 1.2.3
 # List installed versions
 cleen list
 
-# Switch to a version (makes it active)
+# Switch to a version (makes it active); `latest` means the newest installed
 cleen use 1.2.3
+cleen use latest
 
 # List available versions from GitHub
 cleen available
 
 # Uninstall a version
 cleen uninstall 1.2.3
+```
+
+### Clean Runner (runtime for `cln run`)
+```bash
+# Installed automatically with the first compiler install. Manual control:
+cleen runner install          # pinned version
+cleen runner install latest   # newest release
+cleen runner list
+cleen runner status
+cleen runner uninstall 0.2.2
 ```
 
 ### News and Security Alerts (optional)
@@ -196,6 +208,8 @@ The manager organizes versions in isolated directories:
 ├── versions/
 │   ├── 1.2.3/cln             # Version-specific binaries
 │   └── 1.3.0/cln
+├── clean-runner/
+│   └── 0.2.2/clean-runner    # Runtime used by `cln run` (newest wins)
 └── config.json               # Manager configuration
 ```
 

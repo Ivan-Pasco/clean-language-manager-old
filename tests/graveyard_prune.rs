@@ -19,6 +19,7 @@ fn test_config(cleen_dir: &Path) -> Config {
         active_version: None,
         frame_version: None,
         server_version: None,
+        runner_version: None,
         cleen_dir: cleen_dir.to_path_buf(),
         auto_cleanup: false,
         github_api_token: None,

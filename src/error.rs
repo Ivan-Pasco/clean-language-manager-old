@@ -14,6 +14,9 @@ pub enum CleenError {
     #[error("Version '{version}' not found")]
     VersionNotFound { version: String },
 
+    #[error("No Clean Language version is installed. Run 'cleen install latest' first")]
+    NoVersionsInstalled,
+
     #[error("Version '{version}' is already installed")]
     VersionAlreadyInstalled { version: String },
 
@@ -152,6 +155,16 @@ pub enum CleenError {
 
     #[error("Clean Server asset not found for version '{version}' on platform '{platform}'")]
     ServerAssetNotFound { version: String, platform: String },
+
+    // Clean Runner errors
+    #[error("Clean Runner version '{version}' not found at https://github.com/Ivan-Pasco/clean-runner/releases")]
+    RunnerVersionNotFound { version: String },
+
+    #[error("Clean Runner version '{version}' is not installed")]
+    RunnerVersionNotInstalled { version: String },
+
+    #[error("Clean Runner asset '{platform}' not found in release v{version}")]
+    RunnerAssetNotFound { version: String, platform: String },
 
     // Test errors
     #[error("Test error: {message}")]

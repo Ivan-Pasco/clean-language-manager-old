@@ -118,6 +118,11 @@ enum Commands {
         #[clap(subcommand)]
         command: PluginCommands,
     },
+    /// Clean Runner management (the runtime behind `cln run`)
+    Runner {
+        #[clap(subcommand)]
+        command: RunnerCommands,
+    },
     /// Clean Server management (executes compiled WASM applications)
     Server {
         #[clap(subcommand)]
@@ -245,6 +250,24 @@ enum PluginCommands {
         /// Version to use
         version: String,
     },
+}
+
+#[derive(Subcommand)]
+enum RunnerCommands {
+    /// Install Clean Runner (defaults to the pinned version; accepts a version or `latest`)
+    Install {
+        /// Version to install (optional)
+        version: Option<String>,
+    },
+    /// List installed Clean Runner versions
+    List,
+    /// Uninstall a Clean Runner version
+    Uninstall {
+        /// Version to uninstall
+        version: String,
+    },
+    /// Show which Clean Runner `cln run` will use
+    Status,
 }
 
 #[derive(Subcommand)]
@@ -462,6 +485,16 @@ fn main() -> Result<()> {
             timing,
         } => commands::test::run_tests(file.as_deref(), filter.as_deref(), verbose, timing)
             .map_err(|e| anyhow::anyhow!(e)),
+        Commands::Runner { command } => match command {
+            RunnerCommands::Install { version } => {
+                core::runner::install_runner(version.as_deref()).map_err(|e| anyhow::anyhow!(e))
+            }
+            RunnerCommands::List => core::runner::list_versions().map_err(|e| anyhow::anyhow!(e)),
+            RunnerCommands::Uninstall { version } => {
+                core::runner::uninstall_version(&version).map_err(|e| anyhow::anyhow!(e))
+            }
+            RunnerCommands::Status => core::runner::show_status().map_err(|e| anyhow::anyhow!(e)),
+        },
         Commands::Server { command } => match command {
             ServerCommands::Install { version } => {
                 core::server::install_server(version.as_deref()).map_err(|e| anyhow::anyhow!(e))

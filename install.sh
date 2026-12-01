@@ -237,11 +237,12 @@ install_cleen() {
     
     echo
     echo -e "${BLUE}Next steps:${NC}"
-    echo "1. Run: ${BLUE}cleen init${NC}"
-    echo "2. Run: ${BLUE}cleen doctor${NC}"
-    echo "3. Install a Clean Language version: ${BLUE}cleen install <version>${NC}"
+    echo -e "1. Run: ${BLUE}cleen init${NC}"
+    echo -e "2. Run: ${BLUE}cleen doctor${NC}"
+    echo -e "3. Install the latest Clean Language version: ${BLUE}cleen install latest${NC}"
+    echo -e "4. Check it works: ${BLUE}cln --version${NC}"
     echo
-    echo "For more information: ${BLUE}https://github.com/$REPO${NC}"
+    echo -e "For more information: ${BLUE}https://github.com/$REPO${NC}"
 }
 
 # Main execution

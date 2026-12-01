@@ -4,6 +4,7 @@ pub mod download;
 pub mod frame;
 pub mod github;
 pub mod heartbeat;
+pub mod runner;
 pub mod server;
 pub mod shim;
 pub mod version;

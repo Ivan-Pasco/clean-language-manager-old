@@ -44,6 +44,15 @@ pub fn install_version(version: &str, with_frame: bool, no_frame: bool) -> Resul
     // Check if version is already installed (using clean version for storage)
     let version_dir = config.get_version_dir(&clean_version);
     if version_dir.exists() {
+        // Installed but nothing active (for example after a failed first
+        // install): activating it is what the user needs, not an error.
+        let mut config = config;
+        if needs_activation(&config) && config.get_version_binary(&clean_version).exists() {
+            println!("✓ Version {clean_version} is already installed");
+            crate::commands::use_version::activate(&mut config, &clean_version)?;
+            println!("   Verify with: cln --version");
+            return Ok(());
+        }
         return Err(CleenError::VersionAlreadyInstalled {
             version: clean_version.clone(),
         });
@@ -200,8 +209,20 @@ pub fn install_version(version: &str, with_frame: bool, no_frame: bool) -> Resul
     println!("✅ Successfully installed Clean Language version {clean_version}");
     println!("   Binary location: {binary_path:?}");
     println!();
-    println!("To use this version, run:");
-    println!("   cleen use {clean_version}");
+
+    // First install (or the active version is gone): activate what was just
+    // installed so `cln --version` works right away (issue #3). An existing
+    // active version is left alone, as before.
+    let mut config = Config::load()?;
+    if needs_activation(&config) {
+        crate::commands::use_version::activate(&mut config, &clean_version)?;
+        println!("   Verify with: cln --version");
+    } else {
+        // Keep the runner current even when not switching versions (issue #4).
+        crate::commands::use_version::ensure_runner(&mut config);
+        println!("To use this version, run:");
+        println!("   cleen use {clean_version}");
+    }
 
     // Signal the errors dashboard that this compiler version is now active
     // locally. This is what advances open bugs from fix_released to
@@ -260,6 +281,15 @@ pub fn install_version(version: &str, with_frame: bool, no_frame: bool) -> Resul
     Ok(())
 }
 
+/// True when there is no usable active compiler: nothing recorded, or the
+/// recorded version's binary is gone.
+fn needs_activation(config: &Config) -> bool {
+    match &config.active_version {
+        None => true,
+        Some(active) => !config.get_version_binary(active).exists(),
+    }
+}
+
 fn validate_installed_binary(binary_path: &std::path::Path) -> std::result::Result<(), String> {
     use std::process::Command;
 
@@ -269,7 +299,7 @@ fn validate_installed_binary(binary_path: &std::path::Path) -> std::result::Resu
     }
 
     // Test 2: Check if binary can show version (basic execution test)
-    let version_output = Command::new(binary_path).args(["version"]).output();
+    let version_output = Command::new(binary_path).arg("--version").output();
 
     match version_output {
         Ok(output) => {
@@ -280,8 +310,10 @@ fn validate_installed_binary(binary_path: &std::path::Path) -> std::result::Resu
                 ));
             }
 
-            let version_text = String::from_utf8_lossy(&output.stdout);
-            if !version_text.contains("Clean Language Compiler") {
+            let version_text = String::from_utf8_lossy(&output.stdout).to_lowercase();
+            if !version_text.contains("clean-language-compiler")
+                && !version_text.contains("clean language compiler")
+            {
                 return Err("Binary does not appear to be Clean Language compiler".to_string());
             }
         }
@@ -291,8 +323,7 @@ fn validate_installed_binary(binary_path: &std::path::Path) -> std::result::Resu
     }
 
     // Test 3: Try to compile a simple test program
-    let test_program = r#"start()
-	print("test")"#;
+    let test_program = "start:\n\tprint(\"test\")\n";
 
     // Create a temporary test file
     let temp_dir = std::env::temp_dir();
@@ -309,6 +340,7 @@ fn validate_installed_binary(binary_path: &std::path::Path) -> std::result::Resu
         .args([
             "compile",
             test_file.to_str().unwrap(),
+            "--output",
             test_wasm.to_str().unwrap(),
         ])
         .output();
