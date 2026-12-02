@@ -5,18 +5,19 @@ use std::{env, fs, path::Path};
 pub fn update_self_auto() -> Result<()> {
     println!("🔄 Checking for cleen updates...");
 
-    let github = GitHubClient::new(None);
-    let releases = github.get_releases("Ivan-Pasco", "clean-language-manager-old")?;
-
-    if releases.is_empty() {
-        println!("❌ No releases found for cleen");
-        return Ok(());
-    }
-
-    let latest_release = &releases[0];
+    // `/releases/latest` is what GitHub marks as the newest published
+    // release. The paginated `/releases` list can lag behind it for a while
+    // after a release is created, which made self-update report "up to
+    // date" right after a new version shipped.
+    let github = GitHubClient::new(Config::load().ok().and_then(|c| c.github_api_token));
+    let latest_release = github.get_latest_release(
+        crate::core::self_update::REPO_OWNER,
+        crate::core::self_update::REPO_NAME,
+    )?;
+    let latest_release = &latest_release;
     let current_version = env!("CARGO_PKG_VERSION");
 
-    if latest_release.tag_name.trim_start_matches('v') == current_version {
+    if !crate::core::self_update::is_newer(&latest_release.tag_name, current_version) {
         println!("✅ cleen is up to date (version {current_version})");
 
         let mut config = Config::load()?;
