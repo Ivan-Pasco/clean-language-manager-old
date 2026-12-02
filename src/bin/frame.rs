@@ -82,6 +82,7 @@ fn main() -> Result<()> {
 
     // See main cleen binary for rationale.
     cleen::core::heartbeat::maybe_send_weekly();
+    cleen::core::self_update::refresh_if_due();
 
     let result = match cli.command {
         Commands::New {
@@ -107,6 +108,8 @@ fn main() -> Result<()> {
         } => frame::serve_application(&input, port, &host, debug).map_err(|e| anyhow::anyhow!(e)),
         Commands::Stop => frame::stop_server().map_err(|e| anyhow::anyhow!(e)),
     };
+
+    cleen::core::self_update::print_notice();
 
     if let Err(e) = result {
         eprintln!("Error: {e}");

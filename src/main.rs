@@ -313,6 +313,14 @@ fn main() -> Result<()> {
     // CLEEN_HEARTBEAT env var. See core::heartbeat.
     core::heartbeat::maybe_send_weekly();
 
+    // Daily lookup of the newest cleen release; prints a notice after the
+    // command runs. `cleen self-update` does its own lookup. See
+    // core::self_update.
+    let is_self_update = matches!(cli.command, Commands::SelfUpdate);
+    if !is_self_update {
+        core::self_update::refresh_if_due();
+    }
+
     let result = match cli.command {
         Commands::Install {
             version,
@@ -514,6 +522,10 @@ fn main() -> Result<()> {
             ServerCommands::Status => core::server::show_status().map_err(|e| anyhow::anyhow!(e)),
         },
     };
+
+    if !is_self_update {
+        core::self_update::print_notice();
+    }
 
     if let Err(e) = result {
         eprintln!("Error: {e}");

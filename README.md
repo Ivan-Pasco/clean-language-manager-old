@@ -189,6 +189,14 @@ cleen register --email you@example.com --name "Your Name" [--phone "+1 555 0100"
 
 Sign-up happens on account.cleanlanguage.dev, and nothing is subscribed until you click the confirmation email. `cleen` keeps no personal data; with `--email` it sends only what you typed to the account service. After the first successful install, `cleen` asks once for an email for security alerts (press Enter to skip), only in an interactive terminal and never in CI. Set `CLEEN_REGISTER_HINT=off` to turn it off.
 
+### Keeping `cleen` Itself Up to Date
+```bash
+# Replace the running cleen binary with the newest release (keeps a backup)
+cleen self-update
+```
+
+Once a day, any `cleen` command looks up the newest `cleen` release and remembers it. While a newer version is known, every command ends with a one-line notice; nothing is replaced until you run `cleen self-update`. A pending **major** upgrade (for example 0.x to 1.x) also pauses `cleen install`, because a new major usually changes the release layout the manager must understand. `cleen self-update` always works, so you are never locked out. Set `CLEEN_UPDATE_CHECK=off` to disable the lookup and the notice, or `CLEEN_ALLOW_OUTDATED=1` to run `cleen install` despite a pending major upgrade.
+
 ### Getting Help
 ```bash
 # Show help for all commands

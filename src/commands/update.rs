@@ -20,6 +20,7 @@ pub fn update_self_auto() -> Result<()> {
         println!("✅ cleen is up to date (version {current_version})");
 
         let mut config = Config::load()?;
+        config.latest_self_version = Some(current_version.to_string());
         config.update_last_self_check_time()?;
 
         return Ok(());
@@ -34,6 +35,7 @@ pub fn update_self_auto() -> Result<()> {
     perform_auto_update(latest_release)?;
 
     let mut config = Config::load()?;
+    config.latest_self_version = Some(latest_release.tag_name.trim_start_matches('v').to_string());
     config.update_last_self_check_time()?;
 
     Ok(())
@@ -395,15 +397,15 @@ pub fn check_for_updates() -> Result<()> {
     Ok(())
 }
 
+/// Daily passive check for compiler updates, run from `cleen list`.
+///
+/// Updates to `cleen` itself are never applied here: core::self_update
+/// only prints a notice and leaves the replacement to `cleen self-update`.
 pub fn check_updates_if_needed() -> Result<()> {
     let mut config = Config::load()?;
 
     if config.should_check_updates() && check_for_updates().is_ok() {
         let _ = config.update_last_check_time();
-    }
-
-    if config.should_check_self_updates() && update_self_auto().is_ok() {
-        let _ = config.update_last_self_check_time();
     }
 
     Ok(())

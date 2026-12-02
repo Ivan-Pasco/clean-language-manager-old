@@ -3,6 +3,7 @@ use crate::core::{
     download::Downloader,
     frame,
     github::{self, GitHubClient},
+    self_update,
     version::normalize,
 };
 use crate::error::{CleenError, Result};
@@ -10,6 +11,10 @@ use dialoguer::Confirm;
 use std::path::Path;
 
 pub fn install_version(version: &str, with_frame: bool, no_frame: bool) -> Result<()> {
+    // An old manager must not install a compiler across a major cleen
+    // release boundary. See core::self_update for the policy.
+    self_update::ensure_no_major_upgrade_pending()?;
+
     println!("Installing Clean Language version: {version}");
 
     let config = Config::load()?;

@@ -29,6 +29,10 @@ pub struct Config {
     pub auto_offer_frame: bool,
     pub last_update_check: Option<String>,
     pub last_self_update_check: Option<String>,
+    /// Newest `cleen` release seen by the daily self-update check, without
+    /// a `v` prefix. See core::self_update.
+    #[serde(default)]
+    pub latest_self_version: Option<String>,
 }
 
 fn default_true() -> bool {
@@ -51,6 +55,7 @@ impl Default for Config {
             auto_offer_frame: true,
             last_update_check: None,
             last_self_update_check: None,
+            latest_self_version: None,
         }
     }
 }
@@ -71,6 +76,7 @@ impl Config {
             auto_offer_frame: true,
             last_update_check: None,
             last_self_update_check: None,
+            latest_self_version: None,
         })
     }
 
@@ -271,7 +277,7 @@ impl Config {
                         .unwrap()
                         .as_secs() as i64;
 
-                    (now - last_time) > 604800
+                    (now - last_time) > 86400
                 } else {
                     true
                 }
