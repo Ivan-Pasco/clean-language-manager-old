@@ -22,7 +22,7 @@ const RUNNER_REPO_NAME: &str = "clean-runner";
 /// Runner version installed by default. The runner is released separately
 /// from the compiler, so this pin is bumped on purpose when a new runner
 /// release has been checked against the compiler line this manager ships.
-pub const PINNED_RUNNER_VERSION: &str = "0.2.2";
+pub const PINNED_RUNNER_VERSION: &str = "0.2.14";
 
 /// `~/.cleen/clean-runner/` — the directory `cln run` searches.
 pub fn runners_dir(cleen_dir: &Path) -> PathBuf {
@@ -326,7 +326,7 @@ mod tests {
     fn runner_repo_and_pin() {
         assert_eq!(RUNNER_REPO_OWNER, "Ivan-Pasco");
         assert_eq!(RUNNER_REPO_NAME, "clean-runner");
-        assert_eq!(PINNED_RUNNER_VERSION, "0.2.2");
+        assert_eq!(PINNED_RUNNER_VERSION, "0.2.14");
     }
 
     #[test]

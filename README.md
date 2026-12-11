@@ -172,7 +172,7 @@ cleen runner install          # pinned version
 cleen runner install latest   # newest release
 cleen runner list
 cleen runner status
-cleen runner uninstall 0.2.2
+cleen runner uninstall 0.2.14
 ```
 
 ### News and Security Alerts (optional)
@@ -217,7 +217,7 @@ The manager organizes versions in isolated directories:
 │   ├── 1.2.3/cln             # Version-specific binaries
 │   └── 1.3.0/cln
 ├── clean-runner/
-│   └── 0.2.2/clean-runner    # Runtime used by `cln run` (newest wins)
+│   └── 0.2.14/clean-runner   # Runtime used by `cln run` (newest wins)
 └── config.json               # Manager configuration
 ```
 
