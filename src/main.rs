@@ -93,6 +93,63 @@ enum Commands {
         #[clap(long, requires = "email")]
         news: bool,
     },
+    /// Put the app in this folder on a free test address on Clean Cloud
+    Deploy {
+        /// App name on Clean Cloud (default: this folder's name)
+        #[clap(long)]
+        app: Option<String>,
+        /// Print the result as JSON
+        #[clap(long)]
+        json: bool,
+    },
+    /// Send the tested version live on Clean Cloud
+    Live {
+        /// Take the live app offline instead (the test version stays)
+        #[clap(long)]
+        stop: bool,
+        /// App name on Clean Cloud (default: this folder's name)
+        #[clap(long)]
+        app: Option<String>,
+        /// Print the result as JSON
+        #[clap(long)]
+        json: bool,
+    },
+    /// Show the app's live and test versions on Clean Cloud
+    Status {
+        /// App name on Clean Cloud (default: this folder's name)
+        #[clap(long)]
+        app: Option<String>,
+        /// Print the result as JSON
+        #[clap(long)]
+        json: bool,
+    },
+    /// Show the app's recent log lines on Clean Cloud
+    Logs {
+        /// The live app's lines (default: the test version's)
+        #[clap(long)]
+        live: bool,
+        /// How many lines (1 to 1000)
+        #[clap(long, default_value = "100")]
+        last: u32,
+        /// App name on Clean Cloud (default: this folder's name)
+        #[clap(long)]
+        app: Option<String>,
+        /// Print the result as JSON
+        #[clap(long)]
+        json: bool,
+    },
+    /// Sign in to Clean Cloud in the browser
+    Login {
+        /// Print the result as JSON
+        #[clap(long)]
+        json: bool,
+    },
+    /// Sign this computer out of Clean Cloud
+    Logout {
+        /// Print the result as JSON
+        #[clap(long)]
+        json: bool,
+    },
     /// Clean up old compiler and plugin versions
     Cleanup {
         /// Actually remove versions (without this flag, shows what would be removed)
@@ -317,6 +374,30 @@ fn main() -> Result<()> {
     // command runs. `cleen self-update` does its own lookup. See
     // core::self_update.
     let is_self_update = matches!(cli.command, Commands::SelfUpdate);
+
+    // Clean Cloud commands print their own words (or one JSON object with
+    // --json) and answer with an exit code of their own: 0 done, 1 failed,
+    // 2 waiting for the person in the browser.
+    let cloud_code = match &cli.command {
+        Commands::Deploy { app, json } => Some(commands::cloud::deploy(app.clone(), *json)),
+        Commands::Live { stop, app, json } => {
+            Some(commands::cloud::live(app.clone(), *stop, *json))
+        }
+        Commands::Status { app, json } => Some(commands::cloud::status(app.clone(), *json)),
+        Commands::Logs {
+            live,
+            last,
+            app,
+            json,
+        } => Some(commands::cloud::logs(app.clone(), *live, *last, *json)),
+        Commands::Login { json } => Some(commands::cloud::login(*json)),
+        Commands::Logout { json } => Some(commands::cloud::logout(*json)),
+        _ => None,
+    };
+    if let Some(code) = cloud_code {
+        core::self_update::print_notice();
+        std::process::exit(code);
+    }
     if !is_self_update {
         core::self_update::refresh_if_due();
     }
@@ -486,6 +567,12 @@ fn main() -> Result<()> {
                     .map_err(|e| anyhow::anyhow!(e))
             }
         },
+        Commands::Deploy { .. }
+        | Commands::Live { .. }
+        | Commands::Status { .. }
+        | Commands::Logs { .. }
+        | Commands::Login { .. }
+        | Commands::Logout { .. } => unreachable!("handled above"),
         Commands::Test {
             file,
             filter,

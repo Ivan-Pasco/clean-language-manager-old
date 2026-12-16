@@ -189,6 +189,24 @@ cleen register --email you@example.com --name "Your Name" [--phone "+1 555 0100"
 
 Sign-up happens on account.cleanlanguage.dev, and nothing is subscribed until you click the confirmation email. `cleen` keeps no personal data; with `--email` it sends only what you typed to the account service. After the first successful install, `cleen` asks once for an email for security alerts (press Enter to skip), only in an interactive terminal and never in CI. Set `CLEEN_REGISTER_HINT=off` to turn it off.
 
+### Publishing to Clean Cloud
+```bash
+# Build the app in this folder and put it on a free test address
+cleen deploy
+
+# Send the tested version live (14 days free, then $15 a month)
+cleen live
+cleen live --stop          # take the live app offline; the test version stays
+
+cleen status               # addresses, answering, visits, bill
+cleen logs [--live] [--last N]
+
+cleen login                # sign in without deploying
+cleen logout
+```
+
+The app's name on Clean Cloud is the folder's name; `--app <name>` picks another. Signing in always happens in the browser: `cleen` shows a code, opens the connect page and waits for you to confirm, then keeps the sign-in in `~/.cleen/cloud.json` (readable only by you). In CI, set `CLEAN_CLOUD_TOKEN` instead. Every command takes `--json` for AI helpers. The commands, their words and their JSON answers are described in [system-documents/CLOUD_COMMANDS.md](system-documents/CLOUD_COMMANDS.md).
+
 ### Keeping `cleen` Itself Up to Date
 ```bash
 # Replace the running cleen binary with the newest release (keeps a backup)

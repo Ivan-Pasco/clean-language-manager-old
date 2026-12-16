@@ -1,3 +1,4 @@
+pub mod cloud;
 pub mod compatibility;
 pub mod config;
 pub mod download;

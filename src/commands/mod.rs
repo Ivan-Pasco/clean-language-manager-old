@@ -1,5 +1,6 @@
 pub mod available;
 pub mod cleanup;
+pub mod cloud;
 pub mod doctor;
 pub mod init;
 pub mod install;
