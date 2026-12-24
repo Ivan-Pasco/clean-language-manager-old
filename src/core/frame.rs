@@ -58,18 +58,50 @@ fn read_frame_plugins_manifest(version_dir: &Path) -> BTreeMap<String, String> {
 /// meta-bundle's manifest. Returns the list of `(plugin, version)` entries
 /// the manifest expected but which are not present on disk so callers can
 /// surface a single combined error rather than aborting on the first miss.
-fn reactivate_frame_plugins(config: &Config, frame_version: &str) -> Result<Vec<(String, String)>> {
+///
+/// A plugin whose root already holds the expected pin (and a root
+/// `plugin.wasm`) is left untouched: re-copying it would evict the root on
+/// macOS (cleen's own copies carry `com.apple.provenance`) and replace a
+/// locally rebuilt `plugin.wasm` with the release one (issue #7). When any
+/// plugin is re-activated, the eviction graveyards it left are pruned.
+pub fn reactivate_frame_plugins(
+    config: &Config,
+    frame_version: &str,
+) -> Result<Vec<(String, String)>> {
     let version_dir = get_frame_version_dir(config, frame_version);
     let manifest = read_frame_plugins_manifest(&version_dir);
     let mut missing = Vec::new();
+    let mut activated = Vec::new();
     for (plugin_name, plugin_version) in manifest {
         if !crate::plugin::is_plugin_installed(config, &plugin_name, &plugin_version) {
             missing.push((plugin_name, plugin_version));
             continue;
         }
+        if pin_is_current(config, &plugin_name, &plugin_version) {
+            continue;
+        }
         crate::plugin::activate_plugin_version_root(config, &plugin_name, &plugin_version)?;
+        activated.push(plugin_name);
+    }
+    if !activated.is_empty() {
+        let plugins_dir = config.get_plugins_dir();
+        for plugin_name in &activated {
+            crate::utils::fs::strip_macos_xattrs_recursive(&plugins_dir.join(plugin_name));
+        }
+        crate::utils::fs::prune_graveyards(&plugins_dir);
+        for plugin_name in &activated {
+            crate::utils::fs::prune_graveyards(&plugins_dir.join(plugin_name));
+        }
     }
     Ok(missing)
+}
+
+/// True when the plugin root is already activated at `version`: its
+/// `.active-version` names it and the root `plugin.wasm` is present.
+fn pin_is_current(config: &Config, name: &str, version: &str) -> bool {
+    let root = config.get_plugin_dir(name);
+    let pinned = std::fs::read_to_string(root.join(".active-version")).unwrap_or_default();
+    pinned.trim() == version && root.join("plugin.wasm").is_file()
 }
 
 /// Install Frame CLI
